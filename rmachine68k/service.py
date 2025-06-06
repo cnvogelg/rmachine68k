@@ -16,7 +16,7 @@ def create_service(host="localhost", port=18861, type="threaded"):
         def on_disconnect(self, conn):
             logging.info("on disconnect: %s", conn)
 
-        def exposed_get_machine(self, cpu_str, mem_size):
+        def exposed_create_machine(self, cpu_str, mem_size):
             if self.machine_in_use:
                 logging.error("get_machine: machine already in use!")
                 return None
