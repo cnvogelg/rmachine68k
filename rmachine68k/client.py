@@ -1,6 +1,29 @@
 def create_client(host="localhost", port=18861):
+    # try to get memory error from machine68k - otherwise use own
+    try:
+        import machine68k
+
+        mem_error = machine68k.MemoryError
+    except ImportError:
+
+        class MemoryError(Exception):
+            def __init__(self, addr, op, size=None):
+                self.addr = addr
+                self.op = op
+                self.size = size
+
+            def __repr__(self):
+                return "MemoryError(%06x, %s, %s)" % (self.addr, self.op, self.size)
+
+        mem_error = MemoryError
+    # get rpyc
     try:
         import rpyc
+
+        # map remote exceptions
+        rpyc.core.vinegar._generic_exceptions_cache[
+            "machine68k.MemoryError"
+        ] = mem_error
     except ImportError:
         return None
 
@@ -14,6 +37,9 @@ def create_client(host="localhost", port=18861):
 
         def release_machine(self):
             return self.client.root.release_machine()
+
+        def test_param(self, param):
+            return self.client.root.test_param(param)
 
         def close(self):
             if not self.open:

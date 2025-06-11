@@ -37,7 +37,7 @@ def create_service(host="localhost", port=18861, type="threaded"):
             self.machine = None
             return True
 
-    cfg = {"allow_public_attrs": True}
+    cfg = {"allow_public_attrs": True, "import_custom_exceptions": True}
 
     if type == "forking":
         logging.info("create forking server: host=%s, port=%d", host, port)
