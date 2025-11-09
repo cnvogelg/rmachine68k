@@ -21,9 +21,9 @@ def create_client(host="localhost", port=18861):
         import rpyc
 
         # map remote exceptions
-        rpyc.core.vinegar._generic_exceptions_cache[
-            "machine68k.MemoryError"
-        ] = mem_error
+        rpyc.core.vinegar._generic_exceptions_cache["machine68k.MemoryError"] = (
+            mem_error
+        )
     except ImportError:
         return None
 
@@ -51,6 +51,15 @@ def create_client(host="localhost", port=18861):
 
 
 def create_machine(client, cpu_name="68000", ram_size_kib=1024, auto_close=True):
+
+    own_methods = (
+        "client",
+        "cpu_name",
+        "ram_size_kib",
+        "auto_close",
+        "rmachine",
+    )
+
     class RMachine68k:
         def __init__(self, client, cpu_name, ram_size_kib, auto_close=True):
             self.client = client
@@ -59,14 +68,18 @@ def create_machine(client, cpu_name="68000", ram_size_kib=1024, auto_close=True)
             self.auto_close = auto_close
             # setup machine
             self.rmachine = client.create_machine(cpu_name, ram_size_kib)
-            # setup cpu, mem, traps
-            self.cpu = self.rmachine.cpu
-            self.mem = self.rmachine.mem
-            self.traps = self.rmachine.traps
 
         def cleanup(self):
             self.client.release_machine()
             if self.auto_close:
                 self.client.close()
+
+        def __getattr__(self, name):
+            if name in own_methods:
+                # my own methods
+                return object.__get_attr__(self, name)
+            else:
+                # forward to machine
+                return getattr(self.rmachine, name)
 
     return RMachine68k(client, cpu_name, ram_size_kib, auto_close)

@@ -4,6 +4,7 @@
 
 import sys
 import argparse
+import logging
 
 from .client import create_client
 
@@ -27,17 +28,33 @@ def main():
         default="localhost",
         help="set port of server",
     )
+    parser.add_argument(
+        "-C",
+        "--cpu",
+        default="68000",
+        help="set CPU type of m68k machine",
+    )
+    parser.add_argument(
+        "-m",
+        "--ram-size",
+        default=1024,
+        type=int,
+        help="set RAM size in KiB",
+    )
     args = parser.parse_args()
 
     # main loop
     print("Welcome to rm68k-cli!")
     print(f"Connecting on rpyc {args.host}:{args.port}")
     c = create_client(port=args.port, host=args.host)
-    mach = c.get_machine("68000", 1024)
+    mach = c.create_machine(args.cpu, args.ram_size)
 
     cpu = mach.cpu
     mem = mach.mem
     traps = mach.traps
+
+    mem.w_block(0, b"hello")
+    mem.w_block(0, bytearray(b"hello"))
 
     print("done")
     c.release_machine()

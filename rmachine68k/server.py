@@ -4,6 +4,7 @@
 
 import sys
 import argparse
+import logging
 
 from .service import create_service
 
@@ -28,6 +29,10 @@ def main():
         help="set port of server",
     )
     args = parser.parse_args()
+
+    FORMAT = "%(relativeCreated).0f  %(name)020s  %(levelname)8s  %(message)s"
+    logging.basicConfig(format=FORMAT, level=logging.INFO)
+    logging.info("hallo")
 
     # main loop
     print("Welcome to rm68kd!")

@@ -18,11 +18,12 @@ def create_service(host="localhost", port=18861, type="threaded"):
 
         def exposed_create_machine(self, cpu_str, mem_size):
             if self.machine_in_use:
-                logging.error("get_machine: machine already in use!")
+                logging.error("create_machine: machine already in use!")
                 return None
-            logging.info(f"get_machine(cpu_str={cpu_str}, mem_size={mem_size})")
+            logging.info(f"create_machine(cpu_str={cpu_str}, mem_size={mem_size})")
             cpu_id = machine68k.cpu_type_from_str(cpu_str)
             mach = machine68k.Machine(cpu_id, mem_size)
+            logging.info("-> %s", mach)
             self.machine_in_use = True
             self.machine = mach
             return mach
@@ -31,7 +32,7 @@ def create_service(host="localhost", port=18861, type="threaded"):
             if not self.machine_in_use:
                 logging.error("release_machine: no machine in use!")
                 return False
-            logging.info("release_machine")
+            logging.info("release_machine: %s", self.machine)
             self.machine_in_use = False
             self.machine.cleanup()
             self.machine = None
