@@ -1,13 +1,14 @@
 PYTHON ?= python3
 PIP ?= pip3
 
-.PHONY: help setup remove build test format sdist bdist upload clean clean-all
+.PHONY: help setup remove build test tox format sdist bdist upload clean clean-all
 
 help:
 	@echo "init      install dev packages"
 	@echo "setup     local pip install of package"
 	@echo "remove    uninstall pip install"
 	@echo "test      run pytest suite"
+	@echo "tox       run tox test environments"
 	@echo "format    format source code"
 	@echo "sdist     build source dist"
 	@echo "bdist     build binary dist"
@@ -26,6 +27,9 @@ remove:
 
 test:
 	pytest test
+
+tox:
+	$(PYTHON) -m tox
 
 format:
 	black .
