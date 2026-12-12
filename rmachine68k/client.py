@@ -1,3 +1,10 @@
+try:
+    # default base of the optional high RAM block, see machine68k 0.5.3
+    from machine68k import HIMEM_DEFAULT_BASE
+except ImportError:
+    HIMEM_DEFAULT_BASE = 0x01000000
+
+
 def create_client(host="localhost", port=18861):
     # try to get memory error from machine68k - otherwise use own
     try:
@@ -32,8 +39,19 @@ def create_client(host="localhost", port=18861):
             self.client = rpyc.connect(host, port)
             self.open = True
 
-        def create_machine(self, cpu_name, ram_size_kib):
-            return self.client.root.create_machine(cpu_name, ram_size_kib)
+        def create_machine(
+            self,
+            cpu_name,
+            ram_size_kib,
+            himem_size_kib=0,
+            himem_base=HIMEM_DEFAULT_BASE,
+        ):
+            # keep the default call compatible with servers that predate himem
+            if himem_size_kib == 0 and himem_base == HIMEM_DEFAULT_BASE:
+                return self.client.root.create_machine(cpu_name, ram_size_kib)
+            return self.client.root.create_machine(
+                cpu_name, ram_size_kib, himem_size_kib, himem_base
+            )
 
         def release_machine(self):
             return self.client.root.release_machine()
@@ -50,24 +68,45 @@ def create_client(host="localhost", port=18861):
     return RMachine68kClient(host=host, port=port)
 
 
-def create_machine(client, cpu_name="68000", ram_size_kib=1024, auto_close=True):
+def create_machine(
+    client,
+    cpu_name="68000",
+    ram_size_kib=1024,
+    himem_size_kib=0,
+    himem_base=HIMEM_DEFAULT_BASE,
+    auto_close=True,
+):
 
     own_methods = (
         "client",
         "cpu_name",
         "ram_size_kib",
+        "himem_size_kib",
+        "himem_base",
         "auto_close",
         "rmachine",
     )
 
     class RMachine68k:
-        def __init__(self, client, cpu_name, ram_size_kib, auto_close=True):
+        def __init__(
+            self,
+            client,
+            cpu_name,
+            ram_size_kib,
+            himem_size_kib=0,
+            himem_base=HIMEM_DEFAULT_BASE,
+            auto_close=True,
+        ):
             self.client = client
             self.cpu_name = cpu_name
             self.ram_size_kib = ram_size_kib
+            self.himem_size_kib = himem_size_kib
+            self.himem_base = himem_base
             self.auto_close = auto_close
             # setup machine
-            self.rmachine = client.create_machine(cpu_name, ram_size_kib)
+            self.rmachine = client.create_machine(
+                cpu_name, ram_size_kib, himem_size_kib, himem_base
+            )
 
         def cleanup(self):
             self.client.release_machine()
@@ -82,4 +121,6 @@ def create_machine(client, cpu_name="68000", ram_size_kib=1024, auto_close=True)
                 # forward to machine
                 return getattr(self.rmachine, name)
 
-    return RMachine68k(client, cpu_name, ram_size_kib, auto_close)
+    return RMachine68k(
+        client, cpu_name, ram_size_kib, himem_size_kib, himem_base, auto_close
+    )

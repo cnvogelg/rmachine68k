@@ -86,6 +86,28 @@ Just run `m68kd` with arguments on a shell to get a default server running.
 
 While the server is running issue `m68k-cli` to test the server connection.
 
+### High memory (himem)
+
+As of `machine68k` 0.5.3 a machine can have an optional high RAM block placed
+above the 24-bit address space. This is mirrored by `rmachine68k`:
+
+```python
+import rmachine68k
+
+client = rmachine68k.create_client()
+# 4 MiB of himem at the default base 0x01000000 (requires a 32-bit CPU)
+machine = rmachine68k.create_machine(
+    client, cpu_name="68020", ram_size_kib=1024, himem_size_kib=4096
+)
+mem = machine.mem
+mem.has_himem()          # True
+mem.get_himem_base()     # 0x01000000
+```
+
+A custom, 64 KiB-aligned base can be given via `himem_base`. A base above
+`0x00FFFFFF` requires a 32-bit addressing CPU (68020 or later). The `rm68k-cli`
+tool exposes the same settings through `--himem-size` and `--himem-base`.
+
 
 [1]: https://github.com/cnvogelg/machine68k
 [2]: https://rpyc.readthedocs.io/en/latest/

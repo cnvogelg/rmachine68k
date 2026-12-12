@@ -6,7 +6,7 @@ import sys
 import argparse
 import logging
 
-from .client import create_client
+from .client import HIMEM_DEFAULT_BASE, create_client
 
 
 # ----- main -----
@@ -41,13 +41,30 @@ def main():
         type=int,
         help="set RAM size in KiB",
     )
+    parser.add_argument(
+        "--himem-size",
+        default=0,
+        type=int,
+        help="set high RAM (himem) size in KiB, 0 disables it",
+    )
+    parser.add_argument(
+        "--himem-base",
+        default=HIMEM_DEFAULT_BASE,
+        type=lambda v: int(v, 0),
+        help="set high RAM (himem) base address, 64 KiB aligned (default 0x01000000)",
+    )
     args = parser.parse_args()
 
     # main loop
     print("Welcome to rm68k-cli!")
     print(f"Connecting on rpyc {args.host}:{args.port}")
     c = create_client(port=args.port, host=args.host)
-    mach = c.create_machine(args.cpu, args.ram_size)
+    mach = c.create_machine(
+        args.cpu,
+        args.ram_size,
+        himem_size_kib=args.himem_size,
+        himem_base=args.himem_base,
+    )
 
     cpu = mach.cpu
     mem = mach.mem
