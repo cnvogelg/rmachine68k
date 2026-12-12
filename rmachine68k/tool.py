@@ -71,7 +71,6 @@ def main():
     traps = mach.traps
 
     mem.w_block(0, b"hello")
-    mem.w_block(0, bytearray(b"hello"))
 
     print("done")
     c.release_machine()
