@@ -1,27 +1,11 @@
 version = 1
 revision = 5
-requires-python = ">=3.9"
-resolution-markers = [
-    "python_full_version >= '3.11'",
-    "python_full_version < '3.11'",
-]
-
-[[package]]
-name = "machine68k"
-version = "0.4.1"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.11'",
-]
-sdist = { url = "https://files.pythonhosted.org/packages/97/68/2503566b74f87ec968440432463791a75454f56b0f972231cafd13e8a12e/machine68k-0.4.1.tar.gz", hash = "sha256:a58ae3f0f5f32639296e7eaf564f2aa96852462078e35b0c6d8e714d2510a9cb", size = 490759, upload-time = "2025-12-21T17:48:24.655Z" }
+requires-python = ">=3.11"
 
 [[package]]
 name = "machine68k"
 version = "0.5.3"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.11'",
-]
 sdist = { url = "https://files.pythonhosted.org/packages/f5/f7/6b2834578fa844cc65a82874c6d35368fa82f84149f83aa5f1401fa414d6/machine68k-0.5.3.tar.gz", hash = "sha256:a072f69ce00a0dd841da431725ca8778822835e90815edc9f54ba196930b6e27", size = 487171, upload-time = "2026-12-12T20:17:30.809Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ad/e8/4be20b4c901033e3ec0ac96ab2e2eb25aa01922a842fd586c921da7f1f56/machine68k-0.5.3-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:d0b0ca89479e10b7c87e2d7757be1b97250b25eb85f11f79eb69f0cd57b8e4b2", size = 605985, upload-time = "2026-12-12T20:16:59.07Z" },
@@ -62,14 +46,13 @@ wheels = [
 name = "rmachine68k"
 source = { editable = "." }
 dependencies = [
-    { name = "machine68k", version = "0.4.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "machine68k", version = "0.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "machine68k" },
     { name = "rpyc" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "machine68k" },
+    { name = "machine68k", specifier = ">=0.5.3" },
     { name = "rpyc" },
 ]
 

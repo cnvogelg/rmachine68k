@@ -2,6 +2,8 @@
 
 ## [Unreleased][unreleased]
 
+* require `machine68k >= 0.5.3` (and raise `requires-python` to `>= 3.11` to
+  match it)
 * switched development tooling to `uv`/`ruff`: the Makefile now mirrors
   machine68k (`format`, `fix`, `fix-unsafe`, `check`) and `ruff` replaces black
 * added optional high RAM block ("himem") support as of machine68k 0.5.3:
