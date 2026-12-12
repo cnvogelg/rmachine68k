@@ -30,6 +30,7 @@ packages = ["rmachine68k"]
 readme = { file="README.md", content-type="text/markdown" }
 
 [tool.setuptools_scm]
+local_scheme = "no-local-version"
 
 [tool.ruff]
 line-length = 88
