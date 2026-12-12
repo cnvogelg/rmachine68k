@@ -2,6 +2,8 @@
 
 ## [Unreleased][unreleased]
 
+* switched development tooling to `uv`/`ruff`: the Makefile now mirrors
+  machine68k (`format`, `fix`, `fix-unsafe`, `check`) and `ruff` replaces black
 * added optional high RAM block ("himem") support as of machine68k 0.5.3:
   `create_machine()` and the client's `create_machine()` accept the trailing
   `himem_size_kib` and `himem_base` arguments, and `rm68k-cli` gained the

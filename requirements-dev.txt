@@ -1,5 +1,5 @@
 twine
 tox
-black
+ruff
 build
 pytest

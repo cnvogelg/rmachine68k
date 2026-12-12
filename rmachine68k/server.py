@@ -2,7 +2,6 @@
 #
 # rm68kd - server process
 
-import sys
 import argparse
 import logging
 

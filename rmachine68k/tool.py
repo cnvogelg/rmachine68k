@@ -2,9 +2,7 @@
 #
 # rm68k-cli - small client test program
 
-import sys
 import argparse
-import logging
 
 from .client import HIMEM_DEFAULT_BASE, create_client
 
@@ -69,6 +67,10 @@ def main():
     cpu = mach.cpu
     mem = mach.mem
     traps = mach.traps
+
+    print("cpu:", cpu)
+    print("mem:", mem)
+    print("traps:", traps)
 
     mem.w_block(0, b"hello")
 

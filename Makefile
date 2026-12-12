@@ -1,15 +1,17 @@
-PYTHON ?= python3
-PIP ?= pip3
+UV ?= uv
 
-.PHONY: help setup remove build test tox format sdist bdist upload clean clean-all
+.PHONY: help setup remove build test tox format fix fix-unsafe check sdist bdist upload clean clean-all
 
 help:
 	@echo "init      install dev packages"
-	@echo "setup     local pip install of package"
-	@echo "remove    uninstall pip install"
+	@echo "setup     local uv install of package"
+	@echo "remove    uninstall uv install"
 	@echo "test      run pytest suite"
 	@echo "tox       run tox test environments"
 	@echo "format    format source code"
+	@echo "fix       apply Ruff lint fixes"
+	@echo "fix-unsafe apply Ruff lint fixes, including unsafe fixes"
+	@echo "check     check formatting and lint"
 	@echo "sdist     build source dist"
 	@echo "bdist     build binary dist"
 	@echo "upload    dist to pypi"
@@ -17,34 +19,49 @@ help:
 	@echo "clean-all remove all"
 
 init:
-	$(PIP) install --upgrade -r requirements-dev.txt
+	$(UV) python install "$$(cat .python-version)"
+	$(UV) pip install --upgrade -r requirements-dev.txt
 
 setup:
-	pip install -e .
+	$(UV) pip install -e .
 
 remove:
-	pip uninstall rmachine68k
+	$(UV) pip uninstall rmachine68k
+
+build:
+	$(UV) run --with setuptools python setup.py build
 
 test:
-	pytest test
+	$(UV) run pytest test
 
 tox:
-	$(PYTHON) -m tox
+	$(UV) python install 3.11 3.12 3.13 3.14 3.15
+	$(UV) run --with tox tox
 
 format:
-	black .
+	$(UV) run ruff format .
+
+fix:
+	$(UV) run ruff check --fix .
+
+fix-unsafe:
+	$(UV) run ruff check --fix --unsafe-fixes .
+
+check:
+	$(UV) run ruff format --check .
+	$(UV) run ruff check .
 
 sdist:
-	$(PYTHON) -m build -s
+	$(UV) build --sdist
 
 bdist:
-	$(PYTHON) -m build -w
+	$(UV) build --wheel
 
 upload: sdist
-	twine upload dist/*
+	$(UV) publish dist/*
 
 clean:
-	$(PYTHON) setup.py clean
+	$(UV) run --with setuptools python setup.py clean
 
 clean-all:
 	rm -rf build/ dist/
